@@ -309,6 +309,23 @@ def nse_sectors():
     return out
 
 
+ETF_HINT = re.compile(r"(ETF|BEES|IETF|LIQUID|GOLD|SILVER|NIFTY|SENSEX|NIF100|MON100|MAFANG|HNGSNG)")
+
+
+def nse_equity_list():
+    """Listed companies (excludes ETFs / funds). Falls back to a name heuristic."""
+    txt = cached(f"equity_l_{dt.date.today():%Y%m}.csv",
+                 f"{NSE_ARCH}/content/equities/EQUITY_L.csv", referer="https://www.nseindia.com/")
+    out = set()
+    if txt:
+        for row in csv.DictReader(io.StringIO(txt)):
+            sym = (row.get("SYMBOL") or "").strip()
+            if sym:
+                out.add(sym)
+    log(f"NSE: equity list {len(out)} companies")
+    return out
+
+
 def trading_days(n: int, max_back: int = 140):
     """Collect the last n sessions that have a bhavcopy (skips holidays)."""
     days, d = [], dt.datetime.now(IST).date()
@@ -400,6 +417,7 @@ def build_stocks(n_days: int, avg_window: int):
     d_last, b_last = days[-1]
     o_last = ois[-1] or {}
     o_prev = ois[-2] if len(ois) > 1 and ois[-2] else {}
+    equities = nse_equity_list()
     scan = []
     win = days[-avg_window:]
     for sym, r in b_last.items():
@@ -407,6 +425,8 @@ def build_stocks(n_days: int, avg_window: int):
             continue
         if not r["c"] or not r["pc"] or not r["qty"] or not r["trades"]:
             continue
+        if (equities and sym not in equities) or (not equities and ETF_HINT.search(sym)):
+            continue  # skip ETFs / index funds
         hist = [b.get(sym) for _, b in win]
         dps = [h["dp"] for h in hist if h and h.get("dp") is not None]
         acts = [h["qty"] / h["trades"] for h in hist if h and h.get("qty") and h.get("trades")]

@@ -97,7 +97,7 @@ function renderOverview() {
   if (D.fpi) {
     const L = D.fpi.dates.length, secs = D.fpi.sectors.filter(s => s !== "Grand Total");
     const last = secs.map(s => [s, D.fpi.net[s][L - 1]]).filter(x => x[1] != null);
-    const li = (s, v) => `<li><a onclick="openSector('${s.replace(/'/g, "\\'")}')">${s}</a><span>${sgn(v)}</span></li>`;
+    const li = (s, v) => `<li><div class="row"><a onclick="openSector('${s.replace(/'/g, "\\'")}')">${s}</a><span>${sgn(v)}</span></div></li>`;
     $("#ov-in").innerHTML = [...last].sort((a, b) => b[1] - a[1]).slice(0, 6).filter(x => x[1] > 0).map(x => li(...x)).join("") || "<li>No sector had net buying</li>";
     $("#ov-out").innerHTML = [...last].sort((a, b) => a[1] - b[1]).slice(0, 6).filter(x => x[1] < 0).map(x => li(...x)).join("") || "<li>No sector had net selling</li>";
     const turn = secs.filter(s => { const n = D.fpi.net[s]; return n[L - 1] > 0 && n[L - 2] < 0 && n[L - 3] < 0; })
@@ -105,7 +105,7 @@ function renderOverview() {
     $("#ov-turn").innerHTML = turn.map(x => li(...x)).join("") || "<li class='muted'>None this fortnight</li>";
   }
   if (D.scan) {
-    const rows = enrich(D.scan.rows);
+    const rows = enrich(D.scan.rows).filter(r => r.to >= 25); // liquid names only on the overview
     const base = [["Stock", r => stockLink(r.s), "l"], ["Sector", r => `<td class="l muted">${r.sec || "–"}</td>`, "l"],
       ["Close", r => `<td>${fmt(r.c, 2)}</td>`], ["% chg", r => `<td>${sgn(r.pct, 2)}</td>`],
       ["Deliv %", r => `<td>${fmt(r.dp, 1)} <span class="muted">/ ${fmt(r.dpa, 1)}</span></td>`],

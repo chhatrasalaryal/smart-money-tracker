@@ -54,8 +54,9 @@ table.tbl{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowra
 .t-lb{background:#1f5f43;color:#c9f5dd} .t-sb{background:#6b2422;color:#ffd2cf}
 .t-lu{background:#3a3f4a;color:#d8dde6} .t-sc{background:#6b4a12;color:#ffe2a8}
 .z-Lower{color:#4fd18b} .z-Upper{color:#ff9b6b} .z-Middle{color:var(--muted)}
-ol.rank{margin:6px 0 0;padding-left:20px} ol.rank li{padding:3px 0;display:list-item}
-ol.rank li span{float:right;font-variant-numeric:tabular-nums}
+ol.rank{margin:6px 0 0;padding-left:20px} ol.rank li{padding:3px 0}
+ol.rank li .row{display:flex;justify-content:space-between;gap:10px}
+ol.rank li span{font-variant-numeric:tabular-nums;white-space:nowrap}
 ol.rank li a{color:var(--text);cursor:pointer;text-decoration:none} ol.rank li a:hover{color:var(--accent)}
 .verdict{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--panel2);border-left:4px solid var(--accent);font-size:13.5px}
 .empty{padding:16px;color:var(--muted);text-align:center}
