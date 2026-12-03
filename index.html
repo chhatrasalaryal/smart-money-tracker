@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Money Tracker · Follow the big players on NSE</title>
+<meta name="description" content="Track where FPIs and stock operators are putting money: sector-wise FPI flows (NSDL), delivery %, Action (quantity per trade) and open interest for NSE stocks.">
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo">₹</span>
+    <div>
+      <h1>Smart Money Tracker</h1>
+      <p>Sector FPI flows · Delivery · Action · Open interest</p>
+    </div>
+  </div>
+  <nav id="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="sectors">Sector flows</button>
+    <button data-tab="scanner">Stock scanner</button>
+    <button data-tab="stock">Stock analysis</button>
+    <a href="guide.html" class="navlink">How to use ↗</a>
+  </nav>
+</header>
+
+<div id="fresh" class="fresh">Loading data…</div>
+
+<main>
+  <!-- ============ OVERVIEW ============ -->
+  <section id="overview" class="tab on">
+    <div class="grid3">
+      <div class="card">
+        <h3>Step 1 · Where are FPIs buying?</h3>
+        <p class="muted small">Net equity investment, latest fortnight (₹ crore)</p>
+        <ol id="ov-in" class="rank"></ol>
+      </div>
+      <div class="card">
+        <h3>…and where are they selling?</h3>
+        <p class="muted small">Biggest net outflows, latest fortnight (₹ crore)</p>
+        <ol id="ov-out" class="rank"></ol>
+      </div>
+      <div class="card">
+        <h3>Sectors turning positive</h3>
+        <p class="muted small">Bought this fortnight after selling the previous two</p>
+        <ol id="ov-turn" class="rank"></ol>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cardhead">
+        <div>
+          <h3>Step 2 · Today's Jackpot stocks</h3>
+          <p class="muted small">High delivery <b>and</b> high Action (big ticket trades) on the last session, sorted by Smart Money Score. Lower-zone names first is the video's best case.</p>
+        </div>
+        <button class="btn" data-go="scanner" data-preset="jackpot">Open in scanner →</button>
+      </div>
+      <div class="tablewrap"><table id="ov-jack" class="tbl"></table></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Accumulation in the lower zone</h3>
+        <p class="muted small">High delivery, normal trade size, price in the bottom third of its range</p>
+        <div class="tablewrap"><table id="ov-acc" class="tbl"></table></div>
+      </div>
+      <div class="card">
+        <h3>F&amp;O long build-up with delivery</h3>
+        <p class="muted small">Price up + OI up + delivery above its average</p>
+        <div class="tablewrap"><table id="ov-lb" class="tbl"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTORS ============ -->
+  <section id="sectors" class="tab">
+    <div class="card">
+      <div class="cardhead">
+        <div>
+          <h3>Net FPI investment by sector (₹ crore, equity)</h3>
+          <p class="muted small">The Excel "Analysis Data study" right table. Sorted by the latest fortnight. Green = buying, red = selling. Click a sector to chart it and see its stocks.</p>
+        </div>
+        <div class="ctrls">
+          <label>Fortnights <select id="sec-n"><option>6</option><option selected>8</option><option>12</option><option>24</option></select></label>
+          <label>Sort by <select id="sec-sort"><option value="last">Latest fortnight</option><option value="sum3">Last 3 fortnights</option><option value="sum6">Last 6 fortnights</option><option value="streak">Buying streak</option></select></label>
+        </div>
+      </div>
+      <div class="tablewrap"><table id="sec-net" class="tbl heat"></table></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3 id="sec-chart-title">Cumulative net flow</h3>
+        <p class="muted small">Rising line = steady accumulation by foreign investors</p>
+        <canvas id="sec-chart" height="230"></canvas>
+      </div>
+      <div class="card">
+        <h3 id="sec-stocks-title">Stocks in this sector showing smart money</h3>
+        <p class="muted small">From the latest session scanner (Nifty 500 sector map)</p>
+        <div class="tablewrap"><table id="sec-stocks" class="tbl"></table></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Assets under custody by sector (₹ crore)</h3>
+      <p class="muted small">The Excel left table. Each row is coloured on its own scale: green = highest holding in the window, red = lowest. AUC moves with prices too, so use net investment above to judge real buying.</p>
+      <div class="tablewrap"><table id="sec-auc" class="tbl heat"></table></div>
+    </div>
+  </section>
+
+  <!-- ============ SCANNER ============ -->
+  <section id="scanner" class="tab">
+    <div class="card">
+      <div class="cardhead">
+        <div>
+          <h3>Stock scanner · <span id="sc-date"></span></h3>
+          <p class="muted small">Delivery + Action = Result. "High" means above the stock's own <span id="sc-win"></span>-session average × the multiplier.</p>
+        </div>
+        <button class="btn ghost" id="sc-csv">Download CSV</button>
+      </div>
+      <div class="filters">
+        <label>Result
+          <select id="f-cls">
+            <option value="">All</option><option>Jackpot</option><option>Accumulation</option>
+            <option>Breakout / Speculative</option><option>Not interested</option>
+          </select></label>
+        <label>Zone
+          <select id="f-zone"><option value="">All</option><option value="Lower">Lower third</option><option value="Middle">Middle</option><option value="Upper">Upper third</option></select></label>
+        <label>Sector <select id="f-sec"><option value="">All</option></select></label>
+        <label>OI logic
+          <select id="f-oil"><option value="">All</option><option>Long Buildup</option><option>Short Covering</option><option>Short Buildup</option><option>Long Unwinding</option></select></label>
+        <label class="chk"><input type="checkbox" id="f-fno"> F&amp;O only</label>
+        <label class="chk"><input type="checkbox" id="f-inflow"> Sector FPI inflow</label>
+        <label>Min turnover ₹cr <input type="number" id="f-to" value="5" min="0" step="5"></label>
+        <label>Delivery × <input type="number" id="f-kd" value="1.0" min="0.5" max="3" step="0.05"></label>
+        <label>Action × <input type="number" id="f-ka" value="1.0" min="0.5" max="3" step="0.05"></label>
+        <label>Search <input type="text" id="f-q" placeholder="Symbol"></label>
+      </div>
+      <p class="muted small" id="sc-count"></p>
+      <div class="tablewrap tall"><table id="sc-tbl" class="tbl sortable"></table></div>
+    </div>
+  </section>
+
+  <!-- ============ STOCK ============ -->
+  <section id="stock" class="tab">
+    <div class="card">
+      <div class="cardhead">
+        <div>
+          <h3>Stock analysis <span class="muted" id="st-sec"></span></h3>
+          <p class="muted small">The Excel "Analysis" sheet for any F&amp;O stock: averages, delivery, Action, OI and the opportunity flags.</p>
+        </div>
+        <div class="ctrls">
+          <label>Symbol <input list="st-list" id="st-sym" placeholder="e.g. MARUTI"><datalist id="st-list"></datalist></label>
+          <label>Average over <select id="st-win"><option>10</option><option selected>20</option><option>30</option><option>60</option></select> sessions</label>
+          <a id="st-tv" class="btn ghost" target="_blank" rel="noopener">Chart on TradingView ↗</a>
+        </div>
+      </div>
+      <div class="tablewrap"><table id="st-sum" class="tbl"></table></div>
+      <div id="st-verdict" class="verdict"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Price vs VWAP</h3><canvas id="st-c1" height="220"></canvas></div>
+      <div class="card"><h3>Delivery % and Action</h3><canvas id="st-c2" height="220"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Day by day</h3>
+      <p class="muted small">Opportunity: <b>JACKPOT</b> = high delivery + high Action · <b>--</b> = high delivery only (accumulation) · <b>^</b> = high Action only (breakout / speculative) · blank = not interested</p>
+      <div class="tablewrap tall"><table id="st-days" class="tbl"></table></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Data: NSDL (FPI fortnightly sector report) and NSE archives (bhavcopy with delivery, combined OI). Refreshed automatically every evening by GitHub Actions.
+  Educational tool, not investment advice. <a href="guide.html">Read the guide</a>.
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

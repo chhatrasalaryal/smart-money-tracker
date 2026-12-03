@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to catch smart money · Smart Money Tracker guide</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">₹</span><div><h1>Smart Money Tracker</h1><p>User guide</p></div></div>
+  <nav><a class="navlink" href="index.html">← Back to the dashboard</a></nav>
+</header>
+<div class="doc">
+
+<h1>How to catch smart money with this website</h1>
+<p>This site turns the Excel workbook from the session <i>"Catch Big Moves by Stock Operators using Data Analysis"</i> into a website that updates itself every evening. The idea is simple: big players (foreign portfolio investors, institutions and operators) cannot hide their footprints. When they build a position they leave traces in four public data sets:</p>
+<ol>
+  <li><b>Sector net investment</b> by FPIs (NSDL, every fortnight)</li>
+  <li><b>Daily delivery</b>: how much of the day's volume was actually taken home</li>
+  <li><b>Volume per trade</b>, called <b>Action</b>: big players trade in big tickets</li>
+  <li><b>Open interest</b> in F&amp;O: whether fresh positions are being added</li>
+</ol>
+<p>The method is top down: <b>see the big picture first</b> (which sectors are getting money), then <b>find the stocks</b> in those sectors where delivery and ticket size jump, then <b>confirm on the chart</b> and trade with a stop loss.</p>
+
+<div class="box"><b>In one line:</b> Sector with FPI inflow → stock with a <b>Jackpot</b> day (high delivery + high Action) → price in the <b>lower part of its zone</b> or at a <b>breakout</b> → OI showing <b>Long Buildup</b> → enter with a stop below the zone.</div>
+
+<h2>1. What each screen does</h2>
+<table>
+<tr><th>Screen</th><th>Replaces this Excel sheet</th><th>Use it for</th></tr>
+<tr><td><b>Overview</b></td><td>(new)</td><td>A 2-minute daily summary: top sectors being bought and sold, sectors that just turned positive, today's Jackpot stocks, lower-zone accumulation, and F&amp;O long build-up with delivery.</td></tr>
+<tr><td><b>Sector flows</b></td><td>Online data · record FII investment · Analysis Data · Analysis Data Change · Analysis Data study</td><td>FPI net investment per sector per fortnight (coloured like the Excel), assets under custody, buying streaks, and a cumulative-flow chart. Clicking a sector lists its stocks showing smart money today.</td></tr>
+<tr><td><b>Stock scanner</b></td><td>Bhavcopy_Del · Delivery · Jackpot</td><td>Every liquid NSE stock for the latest session, classified with the Delivery + Action rules, with zone, OI logic, sector flow and a score. Filter, sort and download as CSV.</td></tr>
+<tr><td><b>Stock analysis</b></td><td>Analysis · Rules · Calculator</td><td>The day-by-day sheet for any F&amp;O stock: the 1/3/5/7/10-day averages block, the Opportunity column (JACKPOT, --, ^), OI change and Long/Short Buildup logic, charts, and a plain-English verdict.</td></tr>
+</table>
+
+<h2>2. The words used on the site</h2>
+<table>
+<tr><th>Term</th><th>Meaning</th><th>Where it comes from</th></tr>
+<tr><td>Net investment</td><td>Money FPIs put into (positive) or took out of (negative) a sector's equities during a fortnight, in ₹ crore. This is the real buying or selling.</td><td>NSDL fortnightly sector report</td></tr>
+<tr><td>AUC</td><td>Assets under custody: the value of FPI holdings in the sector. It moves with prices too, so a rising AUC can just mean the market went up. Judge buying from net investment.</td><td>NSDL</td></tr>
+<tr><td>Delivery %</td><td>Share of the day's traded quantity that was delivered (not squared off intraday). High delivery means someone is taking stock home.</td><td>NSE bhavcopy with delivery</td></tr>
+<tr><td>Action</td><td>Total traded quantity ÷ number of trades = average shares per trade. When it jumps above its normal level, large orders are coming in.</td><td>NSE bhavcopy</td></tr>
+<tr><td>Avg price (VWAP)</td><td>Volume-weighted average price of the day. "CMP above avg price" means buyers were in control by the close.</td><td>NSE bhavcopy</td></tr>
+<tr><td>High / normal</td><td>A value is "high" when it is at or above the stock's own average for the last 20 sessions (scanner) or the window you pick (stock analysis), multiplied by the <i>Delivery ×</i> / <i>Action ×</i> setting. 1.0 copies the Excel exactly.</td><td>Calculated</td></tr>
+<tr><td>Zone / Range position</td><td>Where today's close sits between the lowest low and highest high of the last ~60 sessions. 0–33% = lower zone, 67–100% = upper zone.</td><td>Calculated</td></tr>
+<tr><td>OI logic</td><td>Price ↑ + OI ↑ = <b>Long Buildup</b> · Price ↓ + OI ↑ = <b>Short Buildup</b> · Price ↓ + OI ↓ = <b>Long Unwinding</b> · Price ↑ + OI ↓ = <b>Short Covering</b></td><td>NSE combined OI</td></tr>
+<tr><td>Deliv streak</td><td>How many sessions in a row delivery % has been above its average. A streak of 3+ is steady accumulation.</td><td>Calculated</td></tr>
+<tr><td>Score</td><td>For sorting only: delivery ratio + Action ratio (each capped at 3), +0.5 for Long Buildup, +0.5 if the stock's sector had FPI inflow last fortnight, +0.5 for a lower-zone Jackpot, +0.25 for a 3+ day delivery streak. This is an addition to the Excel method, not part of it.</td><td>Calculated</td></tr>
+</table>
+
+<h2>3. The rules: Delivery + Action = Result</h2>
+<p>These are the rules from the session, and they drive the colour tags in the scanner and the Opportunity column in the stock sheet.</p>
+<table>
+<tr><th>Delivery</th><th>Action</th><th>Result</th><th>What it tells you</th></tr>
+<tr><td>High</td><td>Normal</td><td><span class="tag t-acc">Accumulation</span> (shown as <code>--</code>)</td><td>Very good when the stock is at the <b>lower end</b> of its zone. Not good at the <b>higher end</b>: there it often means big players are exiting or booking profit.</td></tr>
+<tr><td>Low</td><td>High</td><td><span class="tag t-brk">Breakout / Speculative</span> (shown as <code>^</code>)</td><td>Good when at the <b>high end of the zone</b> (a breakout attempt). Inside the zone it is a speculative, mostly intraday move.</td></tr>
+<tr><td>High</td><td>High</td><td><span class="tag t-jack">Jackpot</span></td><td>Best at the <b>lower end of the zone</b>: risk-to-reward can be 10–15×. Also best <b>at a breakout</b>: it often marks the last move down before a new big breakout.</td></tr>
+<tr><td>Low</td><td>Normal</td><td><span class="tag t-none">Not interested</span></td><td>Big players are not active. Useful to know where they are <i>not</i> buying or selling.</td></tr>
+</table>
+
+<h2>4. The routine: how to catch the move early</h2>
+
+<h3>Every fortnight (around the 1st–3rd and 16th–18th): pick the sectors</h3>
+<ol>
+<li>Open <b>Sector flows</b>. NSDL publishes a report for each half-month; the site picks it up the same evening.</li>
+<li>Sort by <b>Last 3 fortnights</b> and by <b>Buying streak</b>. You want sectors that are green in the latest column <i>and</i> have been green for 2–3 fortnights. One big green cell on its own can be a single block deal.</li>
+<li>Check <b>Sectors turning positive</b> on the Overview. A sector that was sold for weeks and is now being bought is where early moves start.</li>
+<li>Click the sector and look at the cumulative line. A line that has stopped falling and started rising is accumulation; a line falling steeply means avoid fresh longs.</li>
+<li>Shortlist <b>3–5 sectors</b>. Also note the sectors with heavy selling: avoid longs there, or treat Jackpots there with extra care.</li>
+</ol>
+
+<h3>Every trading evening (after 7:40 pm IST): find the stocks</h3>
+<ol>
+<li>Open the <b>Overview</b> and read the Jackpot table. Lower-zone names are listed first.</li>
+<li>Go to the <b>Stock scanner</b> and set:
+  <ul>
+  <li><b>Result</b> = Jackpot (then repeat with Accumulation)</li>
+  <li><b>Zone</b> = Lower third (for early entries) or Upper third (for breakouts)</li>
+  <li>Tick <b>Sector FPI inflow</b> so only stocks in sectors FPIs are buying remain</li>
+  <li><b>Min turnover</b> 10–25 ₹cr to stay in liquid names</li>
+  <li>For F&amp;O traders, tick <b>F&amp;O only</b> and look for <b>Long Buildup</b> in OI logic</li>
+  </ul></li>
+<li>Sort by <b>Score</b> or <b>Deliv streak</b>. Download the CSV if you want to keep a log.</li>
+<li>Click each symbol to open <b>Stock analysis</b>.</li>
+</ol>
+
+<h3>For each candidate: confirm in the stock sheet</h3>
+<ol>
+<li><b>Opportunity column</b>: you want more than one JACKPOT or <code>--</code> day in the last 10 sessions. Repeated footprints are stronger than one spike.</li>
+<li><b>Averages block</b>: CMP <b>Above</b> the average price on the 1, 3 and 5-day rows means buyers are winning. A switch from Below to Above on the short rows is an early sign.</li>
+<li><b>OI</b>: Long Buildup on the 3 and 5-day rows confirms fresh longs. Short Covering is a weaker rally. Short Buildup or Long Unwinding with high delivery near the top is a warning.</li>
+<li>Read the <b>verdict</b> box: it combines the rule, the zone, recent Jackpots and the sector flow.</li>
+</ol>
+
+<h3>Before you trade: confirm on the chart</h3>
+<ol>
+<li>Click <b>Chart on TradingView</b>. Mark the zone: the support and resistance the price has been moving between.</li>
+<li><b>Low-zone Jackpot</b>: buy near the support of the zone, stop loss just below the zone low, first target at the top of the zone. This is the best risk-to-reward case.</li>
+<li><b>Breakout Jackpot</b>: enter only when price closes above the zone high with volume; stop below the breakout candle or back inside the zone.</li>
+<li>Size the position so the loss at your stop is a small, fixed part of your capital (for example 0.5–1%). The data shows where the money is; it does not remove risk.</li>
+</ol>
+
+<h2>5. Four set-ups to look for</h2>
+<table>
+<tr><th>Set-up</th><th>What you see</th><th>What to do</th></tr>
+<tr><td><b>A. Low-zone Jackpot</b> (best)</td><td>Sector with FPI inflow · Jackpot day · range position below 33% · CMP above avg price · Long Buildup</td><td>Accumulate near support with a stop under the zone low</td></tr>
+<tr><td><b>B. Breakout Jackpot</b></td><td>Jackpot or <code>^</code> days at the top of the zone · OI Long Buildup</td><td>Buy the confirmed close above resistance; exit if it falls back into the zone</td></tr>
+<tr><td><b>C. Quiet accumulation</b></td><td>Several <code>--</code> days in a row (delivery streak 3+) in the lower zone, Action normal</td><td>Put on a watchlist; act when a Jackpot day or breakout appears</td></tr>
+<tr><td><b>D. Distribution (warning)</b></td><td>High delivery in the upper zone, CMP below avg price, Long Unwinding or Short Buildup, sector outflow</td><td>Avoid fresh longs; tighten stops on existing positions</td></tr>
+</table>
+
+<h2>6. Worked example from the session</h2>
+<p>In the session, MARUTI was studied for December 2021 to January 2022. Its average delivery over the window was about 44% and its average Action about 9.6 shares per trade. On 7 Jan 2022 delivery was 47% and Action 10, both above average, so the sheet flagged <b>JACKPOT</b>, with OI rising and price up (<b>Long Buildup</b>). Days with high Action but low delivery were marked <code>^</code>, and high-delivery days with normal Action were marked <code>--</code>. The Stock analysis screen produces the same columns automatically for every F&amp;O stock, every day.</p>
+
+<h2>7. Settings that change the results</h2>
+<ul>
+<li><b>Delivery × and Action ×</b> (scanner filters, also used by the stock sheet): 1.0 reproduces the Excel ("above its own average"). Raise them to 1.2–1.5 for fewer, stronger signals.</li>
+<li><b>Average over N sessions</b> (stock sheet): 20 is the default. A shorter window reacts faster; a longer one is steadier.</li>
+<li><b>Fortnights</b> (sector table): 8 shows about 4 months; 24 shows a year.</li>
+</ul>
+
+<h2>8. Limits to keep in mind</h2>
+<div class="box warnbox">
+<ul>
+<li>Delivery and OI data are end-of-day. Signals appear after the close, for the next session.</li>
+<li>NSDL sector data is fortnightly and covers FPIs only, not domestic funds or promoters.</li>
+<li>Delivery jumps for reasons other than smart money: index rebalancing, record dates, block or bulk deals, and pledges. Check the news on big spikes.</li>
+<li>Stock sectors come from the Nifty 500 list; smaller stocks show no sector and never pass the "Sector FPI inflow" filter.</li>
+<li>OI is only available for F&amp;O stocks.</li>
+<li>This is an educational tool, not investment advice. Always use a stop loss and size positions to your own risk limits.</li>
+</ul>
+</div>
+
+<h2>9. Keeping the site running</h2>
+<ul>
+<li>The GitHub Action <b>Update market data</b> runs at 7:40 pm and 10:40 pm IST, Monday to Friday. It downloads the files, rebuilds <code>data/*.json</code> and commits them; GitHub Pages republishes the site a minute later.</li>
+<li>To refresh by hand: on GitHub open <b>Actions → Update market data → Run workflow</b>.</li>
+<li>The bar under the header shows the latest FPI fortnight, the latest stock session and the last refresh time. If it stops moving, open the latest Action run and read the log. The same log is saved in <code>data/meta.json</code>.</li>
+<li>To run it on your own computer: <code>pip install -r requirements.txt</code> then <code>python scripts/fetch_data.py</code>, and open <code>index.html</code> through any local web server (for example <code>python -m http.server</code>).</li>
+</ul>
+
+<p class="muted small" style="margin-top:40px">Sources: NSDL FPI fortnightly sector-wise investment report (fpi.nsdl.co.in) · NSE daily bhavcopy with delivery, combined open interest and Nifty 500 constituents (nsearchives.nseindia.com).</p>
+</div>
+</body>
+</html>
